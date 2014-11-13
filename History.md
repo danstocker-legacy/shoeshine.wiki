@@ -1,3 +1,13 @@
+0.1.11
+------
+
+- Adds events to be triggered on widget addition and removal.
+    - `shoeshine.Widget.EVENT_CHILD_ADD`
+    - `shoeshine.Widget.EVENT_CHILD_REMOVE`
+    - Payload: `{childWidget: widgetAddedOrRemoved}`
+- Fixes setting CSS class names in `Widget.setChildName()`.
+- Fixes rendering last child widget.
+
 0.1.10
 ------
 
