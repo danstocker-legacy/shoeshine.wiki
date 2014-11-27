@@ -1,3 +1,14 @@
+0.1.13
+------
+
+Adds `.reRenderContents()` to `Renderable` and `Widget`, to replace the `Renderable`'s DOM's contents without replacing the main element.
+
+0.1.12
+------
+
+- `Renderable.setInlineStyle()` accepts `undefined` as argument to remove style.
+- Removing `style` or `class` attribute from a `Renderable` also clears the corresponding collections. Clearing the `class` attribute will remove auto-assigned attributes as well. Use this feature with caution.
+
 0.1.11
 ------
 
