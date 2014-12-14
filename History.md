@@ -1,3 +1,33 @@
+0.1.18
+------
+
+Fixes child addition in `Progenitor`. With this change, when adding a child to a parent, it is removed from any other parent it was previously added to.
+
+0.1.17
+------
+
+Sets `eventSpace` individually on each widget instance rather than setting it on the class. This is to avoid circular dependencies when resolving the class' `postpone`.
+
+0.1.16
+------
+
+Adds root path for widget events. From now on you may capture widget events globally:
+
+- on `widget>attached` for events triggered in widgets added to the hierarchy
+- on `widget>detached` for events triggered in widgets not in the hierarchy
+- on `widget` for all widget events triggered
+
+0.1.15
+------
+
+- Adds `troop` 0.8.0 as optional dependency (in conjunction with 0.7.x).
+- Various fixes.
+
+0.1.14
+------
+
+Fixes WidgetEvent surrogate.
+
 0.1.13
 ------
 
