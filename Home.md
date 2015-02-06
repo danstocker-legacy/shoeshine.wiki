@@ -7,5 +7,5 @@
 Download
 --------
 
-- [shoeshine-0.1.18.js](https://dl.dropboxusercontent.com/u/9258903/JavaScript/shoeshine-0.1.18.js)
-- [shoeshine-0.1.18-min.js](https://dl.dropboxusercontent.com/u/9258903/JavaScript/shoeshine-0.1.18-min.js)
+- [shoeshine-0.1.26.js](https://dl.dropboxusercontent.com/u/9258903/JavaScript/shoeshine-0.1.26.js)
+- [shoeshine-0.1.26-min.js](https://dl.dropboxusercontent.com/u/9258903/JavaScript/shoeshine-0.1.26-min.js)
