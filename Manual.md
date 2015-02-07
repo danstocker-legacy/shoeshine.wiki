@@ -69,7 +69,7 @@ Parent-children relationships between widgets usually map to similar relationshi
 
 but they get to be rendered outside of the DOM of their parents (usually right under the `<body>` element).
 
-## Encapsulation
+### Encapsulation
 
 For widgets to remain fully self-contained, the following rule must be observed at all times.
 
@@ -93,7 +93,7 @@ Widgets go through a life cycle. They get created, placed in the hierarchy, remo
 
 ![Widget lifecycle](https://dl.dropboxusercontent.com/u/9258903/CodePristine/widget-lifecycle.png)
 
-## 1. Creation
+### 1. Creation
 
 A new widget instance is created, or an existing one fetched from the class’ instance registry. If it’s a new instance, the class’ `.init()` method will be called with the constructor arguments. Subclasses that override `.init()` must call the base method.
 
@@ -120,7 +120,7 @@ A great example for this is the popup (widgets that have the `candystore.Popup` 
     // ...re-opening popup
     this.popup.addToParent(this).openPopup();
 
-## 2. Attaching to parent
+### 2. Attaching to parent
 
 Each widget must be attached to a parent widget, or as a root widget to be part of the hierarchy. Once a widget was created, it may be attached by calling `.addToParent()` on itself, specifying the parent widget, or, .addChild() on the would be parent, passing itself as first argument. There is a second argument, a CSS class name specifying the element (or first of elements) within the DOM node of the parent, in which the widget will be rendered. This CSS class name is used only when the parent is already rendered at the time of attachment.
 
@@ -146,7 +146,7 @@ The following example does all the above:
         this.bindToChangeStrictlyOn(this.entityKey, ‘onFieldChange’);
     }
 
-## 3. Rendering
+### 3. Rendering
 
 After the widget’s been placed in the hierarchy, it will be rendered by the framework, under its parent’s DOM node, or, when specified, within the first element matching the CSS class provided on attachment.
 
@@ -213,7 +213,7 @@ The following example binds the widget to DOM events, and performs some animatio
             .animate(‘top’, -10);
     }
 
-## 4. Active UI stage
+### 4. Active UI stage
 
 From the time a widget’s been rendered, until having it removed from the hierarchy, it is ready to intercept
 
@@ -243,7 +243,7 @@ The example below subscribes the widget to any click event triggered within the 
 
     self.on(‘click’, ‘’, ‘onClick’);
 
-## 5. Detaching from parent
+### 5. Detaching from parent
 
 Widget events are automatically unsubscribed from by the framework.
 
@@ -253,7 +253,7 @@ Widget events are automatically unsubscribed from by the framework.
 - unbind from cache events
 - reset the widget state (optionally)
 
-## 6. Final cleanup
+### 6. Final cleanup
 
 Widget instances, as any other JavaScript object, gets garbage collected some time after all references to it have been released. As a result, we have no control over the destruction of our instances the same way we do over their creation.
 
@@ -341,7 +341,7 @@ To listen to this event, one only needs to set up an event subscription in the p
 Best practices
 --------------
 
-## Managing volatile child widgets
+### Managing volatile child widgets
 
 Widgets usually have a fix structure of children. When they don’t, it’s either because
 
@@ -383,7 +383,7 @@ In the second case, we need to consider how the underlying data is expected to b
         this._updateVolatileWidgets();
     }
 
-## Complex widget binding
+### Complex widget binding
 
 Data binding, especially in widgets, can turn out to be quite complex, as widgets might need to listen to data changes outside the purview of the key(s) it's identified with. Sometimes, there's a document reference in the widget's relevant data node, and so it needs to listen to the changes of the referred document in addition to its own.
 
@@ -396,7 +396,7 @@ Data binding, especially in widgets, can turn out to be quite complex, as widget
 
 When a widget maintains more than a few such bindings, it's a clear indication that some parts of that widget should be broken out into separate widget classes, and added as children.
 
-## Communicating with parent widgets
+### Communicating with parent widgets
 
 The framework provides the means to construct hierarchical structures of widgets, but does not impose rules on how those widgets communicate with each other.
 
@@ -407,7 +407,7 @@ It is generally understood, that an application’s maintainability largely depe
 3. A generalization of point 2: whenever a widget is doing something, eg. through an event handler, after having done its job, trigger an event about it rather than continue doing something that might not be its responsibility. For instance, a Button widget, having captured and processed the click DOM event, should trigger a widget event.
 4. Another generalization of point 2: make widgets independent of their context. For instance a button should not know of its specific purpose. Even the widget’s appearance should be customizable by the context (parent widgets).
 
-## Applying state changes to the DOM
+### Applying state changes to the DOM
 
 There are two ways of reflecting the state changes of a widget in its DOM:
 
@@ -425,7 +425,7 @@ Most of the extra effort may be reduced however, if the DOM manipulation is defe
 
 See the library [candystore](https://github.com/danstocker/candystore) for examples of reusable basic widgets.
 
-## Widget creation
+### Widget creation
 Widgets may create child widgets in the following ways:
 
 - Fixed: The parent widget instantiates a specific widget class. Subclasses of the parent may instantiate subclasses of the child, provided that fitting surrogates are in place.
@@ -465,7 +465,7 @@ When subclasses are not expected to change the children’s type, spawners shoul
     
     //...
 
-## Bulk widget addition
+### Bulk widget addition
 
 When generating child widgets in bulk (eg. for a list, or grid), make sure that
 
@@ -476,7 +476,7 @@ When generating child widgets in bulk (eg. for a list, or grid), make sure that
 
 Adding child widgets in bulk is usually just for initialization time. The widget should still be able to handle adding/removing children individually.
 
-## Data binding
+### Data binding
 
 The general approach to data binding is the following. When the widget is inserted into the hierarchy (ie. in .afterAdd()),
 
@@ -552,7 +552,7 @@ And when the widget is removed from the hierarchy, unbind from relevant entity k
             }
         });
 
-## DOM events
+### DOM events
 
 Responding to DOM events, with a few exceptions, should be via the use of the trait `shoeshine.JqueryWidget`. This trait adds the methods `.on()` and `.off()` to the host class, which work in a way very similar to jQuery’s corresponding methods, except that instead of a handler function, it expects a handler method name.
 
