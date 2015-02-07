@@ -1,5 +1,7 @@
 [[History]]
 
+[[Manual]]
+
 [Reference](http://danstocker.github.io/shoeshine/)
 
 [Npm package](https://www.npmjs.com/package/shoeshine)
