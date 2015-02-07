@@ -264,7 +264,7 @@ There is a possibility however to prepare instances for garbage collection, and 
 Templating
 ----------
 
-The widget engine of granular supports rudimentary templating, in order for widget subclasses or host classes to extend the markup of their base class or trait.
+Shoeshine supports rudimentary templating, in order for widget subclasses or host classes to extend the markup of their base class or trait.
 
 The use of templating is simple: any string may be converted to a template instance, through which placeholders, enclosed in *double curly* braces, may be substituted for actual markup content.
 
@@ -425,7 +425,8 @@ Most of the extra effort may be reduced however, if the DOM manipulation is defe
 
 See the library [candystore](https://github.com/danstocker/candystore) for examples of reusable basic widgets.
 
-### Widget creation
+### Deferred widget creation
+
 Widgets may create child widgets in the following ways:
 
 - Fixed: The parent widget instantiates a specific widget class. Subclasses of the parent may instantiate subclasses of the child, provided that fitting surrogates are in place.
