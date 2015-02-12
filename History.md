@@ -8,10 +8,7 @@ Breaking changes:
     - Replace `shoeshine.Template` with `shoeshine.HandlebarsTemplate`
     - Replace `.toTemplate` with `.toHandlebarsTemplate`
     - Replace `.fillPlaceholders` with `.setContent`
-    - Replace `.fillPlaceholder('ph', content)` (singular) calls with:
-        
-        template.setContent({ph: content}) 
-
+    - Replace `.fillPlaceholder('ph', content)` (singular) calls with: `.setContent({ph: content})`
 
 Other changes:
 
