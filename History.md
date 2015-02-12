@@ -1,3 +1,23 @@
+0.2.0
+-----
+
+Breaking changes:
+
+- Removes `.placeholders` & `.setPlaceholders()` from `Renderable`. It was used internally by candystore, so it's unlikely that this will actually break your code.
+- Renames `Template` to `HandlebarsTemplate`, and changes some of its methods. Migration:
+    - Replace `shoeshine.Template` with `shoeshine.HandlebarsTemplate`
+    - Replace `.toTemplate` with `.toHandlebarsTemplate`
+    - Replace `.fillPlaceholders` with `.setContent`
+    - Replace `.fillPlaceholder('ph', content)` (singular) calls with:
+        
+        template.setContent({ph: content}) 
+
+
+Other changes:
+
+- Introduces `MarkupTemplate`, for container-based templates.
+- Refactors markup generation mechanism in `Renderable` and hence `Widget` to (optionally) rely on a static `.contentTemplate` property, which is expected to be a `MarkupTemplate` instance, so implementing / overriding `.contentMarkup` is no longer necessary, though it would still work.
+
 0.1.25 - 0.1.26
 ---------------
 
