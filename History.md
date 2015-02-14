@@ -1,3 +1,8 @@
+0.2.1
+-----
+
+Extends documentation. Functionally identical to 0.2.0.
+
 0.2.0
 -----
 

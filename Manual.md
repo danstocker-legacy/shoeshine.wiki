@@ -7,14 +7,14 @@ Widgets are *stateful*, self-containing, *view-controller* objects. The purpose 
 
 From a code point of view, widgets are subclasses of the troop-based class `shoeshine.Widget`. Widgets often make use of traits, modifying their behavior, or adding reusable features to them, such as `candystore.Disableabe` (for disabling and enabling widgets, in conjunction with `candystore.BinaryStateful`), `candystore.Highlightable` (for highlighting), `bookworm.EntityBound`, etc.
 
-The figure below shows an inheritance chart of basic widgets implemented in [candystore](https://github.com/danstocker/candystore).
+The figure below shows an inheritance chart of basic shoeshine widgets implemented in [candystore](https://github.com/danstocker/candystore).
 
 ![Candystore widgets](https://dl.dropboxusercontent.com/u/9258903/CodePristine/candystore-widgets-0.5.6.png)
 
 Statefulness
 ------------
 
-Widget classes, unlike DOM elements or jQuery plugins, operate independently from the presence of an actual user interface. (As a result of that, it is possible to generate widget markup on the back end.)
+Widget classes, unlike DOM elements or jQuery plugins, operate independently from the presence of an actual user interface. (As a result of that, shoeshine offers isomorphic markup generation.)
 
 It is the responsibility of each widget, to
 
@@ -38,34 +38,54 @@ Other CSS classes, such as “widget-disabled” on the figure below, are delega
 
 To define the widget’s markup, one has to
 
-- apply the necessary attributes, CSS classes, inline styles via the Widget API
-- implement / override the contentMarkup method
+1. apply the necessary attributes, CSS classes, inline styles via the Widget API
+2. and either
+    - define a public static `.contentTemplate` property, and add child widgets to its containers, or,
+    - override the `.contentMarkup()` method
 
-**Example**
+### Through `.contentTemplate`
+
+As of shoeshine 0.2.0, this is the preferred method for defining markup. The content template is expected to be an instance of `shoeshine.MarkupTemplate`, and added to the class as a public property.
+
+    contentTemplate: [
+         '<div class="arrow-container"></div>',
+         '<span class="button-title-container"></span>'
+    ].join('').toMarkupTemplate()
+
+As described later in the templating section, child widgets that have their `containerCssClass` defined, will automatically find their way to the right containers. There is an option though to insert extra, non-widget markup in a container, by overriding `.contentMarkupAsTemplate`:
+
+    contentMarkupAsTemplate: function () {
+        return base.contentMarkupAsTemplate.call(this)
+            .setContent({
+                'button-title-container': "This is a button"
+            });
+    }
+
+### Through `.contentMarkup()`
+
+For bespoke widget markup, and to ensure backwards compatibility, you may still override `.contentMarkup()`. Beware though that in this case you also need to make sure that dynamic child addition (after render) either does not happen, or is managed from within the widget.
 
     contentMarkup: function () {
         return [
-            '<div class="arrow-content"></div>',
-            '<span class="button-title">',
-            this.title ?
-                this.title.toHtml() :
-                '',
+            '<div class="arrow-container"></div>',
+            '<span class="button-title-container">',
+            "This is a button",
             '</span>',
             '{{extra-button-content}}'
         ].join('');
     }
 
-The curly-brace-enclosed string near the end of the method is a form of templating, ie. to be filled in by subclasses, or parent widgets. More about templating later.
+When you're overriding `.contentMarkup()`, you have the opportunity to fill in handlebars placeholders that were placed there by either the template or the base class' `.contentMarkup()`. More about that in the templating section.
 
 Hierarchy
 ---------
 
-Widgets arrange into a parent-children based hierarchy, much like the DOM they generate. Unlike the DOM, however, the widget hierarchy is a logical hierarchy, which reflects the relationship between logical, functional units.
+Widgets arrange into a parent-children based hierarchy, much like the DOM they generate. Unlike the DOM, however, the widget hierarchy is a logical hierarchy, reflecting the relationship between functional units.
 
 Parent-children relationships between widgets usually map to similar relationships in the DOM, although there are some exceptions. Popups, for instance, need to maintain a connection to the widget that created them, so that
 
 - the parent may be notified of any events triggered in the Popup, and that
-- the Popup may go through its own lifecycle (more about the widget lifecycle later in this chapter)
+- the `Popup` may go through its own lifecycle (more about the widget lifecycle later in this chapter)
 
 but they get to be rendered outside of the DOM of their parents (usually right under the `<body>` element).
 
@@ -73,12 +93,12 @@ but they get to be rendered outside of the DOM of their parents (usually right u
 
 For widgets to remain fully self-contained, the following rule must be observed at all times.
 
-Widgets should be aware of only those associations that they themselves define.
+> **Widgets should be aware of only those associations that they themselves define.**
 
-This is limited to:
+This limits a widget's freedom to:
 
 - Controlling children through their APIs
-- Listening to and triggering widget events on themselves
+- Listening to and triggering *widget events* on themselves
 - Listening to data nodes that they have the key to
 - Controlling model classes they have a key or reference to
 - Listening to DOM events within their own UI element, excluding children’s DOM
@@ -97,11 +117,11 @@ Widgets go through a life cycle. They get created, placed in the hierarchy, remo
 
 A new widget instance is created, or an existing one fetched from the class’ instance registry. If it’s a new instance, the class’ `.init()` method will be called with the constructor arguments. Subclasses that override `.init()` must call the base method.
 
-**Method .init() is the place to**
-
-- initialize instance properties,
-- add non-volatile child widgets,
-- and subscribe to events that must be listened to throughout the entire lifespan of the widget
+> **Method .init() is the place to**
+>
+> - initialize instance properties,
+> - add non-volatile child widgets,
+> - and subscribe to events that must be listened to throughout the entire lifespan of the widget
 
 Widgets, right after being created, are usually given a name that identifies it in the context of the parent (`.setChildName()`), so that it can be accessed via `.getChild()` or `.getChildren()`.
 
@@ -124,13 +144,15 @@ A great example for this is the popup (widgets that have the `candystore.Popup` 
 
 Each widget must be attached to a parent widget, or as a root widget to be part of the hierarchy. Once a widget was created, it may be attached by calling `.addToParent()` on itself, specifying the parent widget, or, .addChild() on the would be parent, passing itself as first argument. There is a second argument, a CSS class name specifying the element (or first of elements) within the DOM node of the parent, in which the widget will be rendered. This CSS class name is used only when the parent is already rendered at the time of attachment.
 
+#### The `.afterAdd()` callback
+
 When the framework has finished attaching the widget but it hasn’t yet come to render it, the callback method `.afterAdd()` will be invoked on the child widget. Subclasses that override `.afterAdd()` must call the base’ version of it.
 
-**Method .afterAdd() is the place to**
-
-- subscribing to widget events
-- binding to cache events, or any event that that’s only listened to while the widget is in the hierarchy
-- restore widget state after being detached
+> **Method .afterAdd() is the place to**
+>
+> - subscribing to widget events
+> - binding to cache events, or any event that that’s only listened to while the widget is in the hierarchy
+> - restore widget state after being detached
 
 The following example does all the above:
 
@@ -159,7 +181,7 @@ A widget’s markup consists of two parts:
     4. any custom CSS class (`arrow-right`)
     5. any custom style (`style=”left: 0”`)
     6. any custom attribute
-2. the inner markup defined by the user in the `.contentMarkup()` method override.
+2. the inner markup defined by the user either in `.contentTemplate` and child widgets' markup, or the `.contentMarkup()` method override.
 
 
     <span class="arrow-right right-button Button Widget Disableable widget-enabled" id="w37" style="left: 0">
@@ -167,13 +189,17 @@ A widget’s markup consists of two parts:
         <span class="button-title">OK</span>
     </span>
 
-**Markup of child widgets must be included explicitly in the string put together in .contentMarkup().**
-
 Any widget’s current markup may be obtained via calling .toString() on it. Which means, implicit type conversions will yield the markup in any operation that expects a string, and is passed widget, eg. `Array.prototype.join()`.
+
+#### Overriding `.contentMarkup()`
+
+Normally, you rely on `.contentTemplate` and child widgets, so the widget markup will be constructed automatically, and you needn't bother with `.contentMarkup()` at all. But in case you need bespoke markup for a given widget, because it either does not define a `.contentTemplate`, or has to deviate from it for some reason, you may still override `.contentMarkup()` to define the widget's content. Whenever you choose to do this, there are a number of things to consider.
+
+**Markup of child widgets must be included explicitly in the return value when overriding `.contentMarkup()`.**
 
 **The markup is a snapshot of the widget’s current state. Therefore .contentMarkup() must stay away from changing the widget’s state.** (Including, but not limited to: adding/removing children, updating properties, or direct DOM manipulation.) It can however (and should in order to function properly), access widget instance properties and cache nodes to generate the correct string.
 
-The example below illustrates a typical `contentMarkup` method, as it includes
+The example below illustrates a typical `.contentMarkup()` method, as it includes
 
 - an instance property, HTML escaped
 - a cache field value, HTML escaped
@@ -192,12 +218,14 @@ The example below illustrates a typical `contentMarkup` method, as it includes
 
 There are also reasons for using `Array.join` rather than string concatenation, as `Array.join` skips undefined elements. When a child widget to be included in the markup is not present, it will simply not appear in the markup. With concatenation, you’d get the string “undefined” without checking.
 
+#### The `.afterRender()` callback
+
 Right after generating the markup and adding it to the DOM, the framework will call `.afterRender()` on the widget. At this time the widget has its user interface rendered, and the corresponding element may be fetched through `.getElement()`. In fact, this is the only point in the widget’s life cycle where having a UI can be taken for granted.
 
-**Method `.afterRender()` is the place to**
-
-- subscribe to instance-level DOM events
-- perform operations on the widget’s UI that cannot be achieved from markup
+> **Method `.afterRender()` is the place to**
+>
+> - subscribe to instance-level DOM events
+> - perform operations on the widget’s UI that cannot be achieved from markup
 
 The following example binds the widget to DOM events, and performs some animation on the widget.
 
@@ -220,9 +248,9 @@ From the time a widget’s been rendered, until having it removed from the hiera
 - DOM events from the user interface,
 - widget events from its children,
 - data events from the cache
-- other custom events it subscribed to
+- other custom events
 
-In most cases all instances of a widget class handle DOM events the same way. To this end, the trait `shoeshine.JqueryWidget` provides an API to subscribe to DOM events on the class level. Simply call `.on()` on your widget class, in a similar manner to jQuery, passing three arguments:
+In most cases, all instances of a widget class handle DOM events the same way. To this end, the trait `shoeshine.JqueryWidget` provides an API to subscribe to DOM events on the class level. Simply call `.on()` on your widget class, in a similar manner to jQuery, passing three arguments:
 
 1. event name, eg. “click”
 2. single selector relative to the widget; if more selectors are specified though, each will be treated as global
@@ -243,15 +271,15 @@ The example below subscribes the widget to any click event triggered within the 
 
     self.on(‘click’, ‘’, ‘onClick’);
 
-### 5. Detaching from parent
+### 5. Detaching from parent and the `.afterRemove()` callback
 
 Widget events are automatically unsubscribed from by the framework.
 
-**Method .afterRemove() is the place to**
-
-- unsubscribe from instance-level DOM events
-- unbind from cache events
-- reset the widget state (optionally)
+> **Method .afterRemove() is the place to**
+>
+> - unsubscribe from instance-level DOM events
+> - unbind from cache events
+> - reset the widget state (optionally)
 
 ### 6. Final cleanup
 
@@ -264,27 +292,68 @@ There is a possibility however to prepare instances for garbage collection, and 
 Templating
 ----------
 
-Shoeshine supports rudimentary templating, in order for widget subclasses or host classes to extend the markup of their base class or trait.
+Shoeshine supports two kinds of templating.
 
-The use of templating is simple: any string may be converted to a template instance, through which placeholders, enclosed in *double curly* braces, may be substituted for actual markup content.
+- Container-based templating for XML markup
+- General placeholder-based templating, and
 
-    ‘Hello {{name}}!’.toTemplate()
-        .fillPlaceholder(‘name’, “John”) // returns “Hello John!”
+### Container-based templating
 
-Using the return value of the base’s or trait’s `.contentMarkup()` method as the basis for our template, even new placeholders may be inserted.
+As of shoeshine 0.2.0, container-based templating is the preferred way of giving structure to widgets' markup. The advantages of this kind of templating is that:
 
-    contentMarkup: function () {
-        return base.contentMarkup.call(this).toTemplate()
-            .fillPlaceholder(‘name’, “{{first-name}} {{last-name}}”);
+- It's just markup, no templating language is required.
+- Performs well, as templates are pre-processed.
+- *Encourages widget composition* as opposed to re-implementing the same or similar functionality in different widgets.
+
+In a general case, a widget has one public static property `.contentTemplate`, which defines the content's structure, and is an instance of `shoeshine.MarkupTemplate`. There may be deviations from this, for instance when a widget needs to switch between templates in runtime, but fundamentally even those are processed the same way: eventually the widget is (re-)rendered based on an instance-level `.contentTemplate` property.
+
+The template may be very simple, or very complex. The point is, that it is not supposed to contain anything dynamic, as dynamic content are implemented by the child widgets. The template is a set of containers, potentially nested, so the widget may identify which child widget goes into which one, based on the CSS classes of these containers.
+
+    contentTemplate: [
+         '<div class="arrow-container"></div>',
+         '<span class="button-title-container"></span>'
+    ].join('').toMarkupTemplate()
+
+As suggested before in the "Markup generation" section, child widgets, based on their `.containerCssClass` property, will find their way to the correct containers, in the order of their `.childName` property, at rendering, as well as at dynamic addition. Child widgets that don't have a `.containerCssClass` set, will be rendered as the child of the parent widget's DOM element.
+
+    namespace.ArrowWidget.create()
+        .setChildName('B') // will be rendered or added after child 'A'
+        .setContainerCssClass('arrow-container')
+        .addToParent(this);
+
+    namespace.ArrowWidget.create()
+        .setChildName('A') // will be rendered or added before child 'B'
+        .setContainerCssClass('arrow-container')
+        .addToParent(this);
+
+Normally, the template and widget composition should be enough to construct new widgets. However, it may be necessary to add custom markup to any of the containers, say, because the custom markup can't be incorporated into the template, nor can it (or is not economical to) be implemented as a separate widget. When that is the case, overriding `.contentMarkupAsTemplate()` is the solution.
+
+    contentMarkupAsTemplate: function () {
+        return base.contentMarkupAsTemplate.call(this)
+            .setContent({
+                'button-title-container': "This is a button"
+            });
     }
 
-So that the next subclass would have to fill in `first-name` and `last-name` instead of `name`.
+### Placeholder-based templating
+
+Originally the only kind of templating offered by shoeshine, the now obsolete placeholder-based templating may still be of use in special cases. Simply convert the template string to an instance of `shoeshine.HandlebarsTemplate`, and set the placeholder content.
+
+    ‘Hello {{name}}!’.toHandlebarsTemplate()
+        .setContent({name: “John”}) // returns “Hello John!”
+
+This is a suitable solution when a widget and its subclass both override `.contentMarkup()`, and the subclass needs to alter the base's result. The subclass treats the base's (or a trait's) content markup as a template, and fills it with its custom content, which by the way could contain further placeholders for *its* subclasses to define.
+
+    contentMarkup: function () {
+        return base.contentMarkup.call(this).toHandlebarsTemplate()
+            .setContent({name: “{{first-name}} {{last-name}}”});
+    }
 
 It’s also a common practice to put the placeholder back while filling it, so the next subclass may expect the same placeholder to still be there.
 
     contentMarkup: function () {
-        return base.contentMarkup.call(this).toTemplate()
-            .fillPlaceholder(‘more-content’, “Hello World! {{more-content}}”);
+        return base.contentMarkup.call(this).toHandlebarsTemplate()
+            .setContent({‘more-content’: “Hello World! {{more-content}}”});
     }
 
 On rendering, all remaining placeholders will be replaced with an empty string.
@@ -387,7 +456,7 @@ In the second case, we need to consider how the underlying data is expected to b
 
 Data binding, especially in widgets, can turn out to be quite complex, as widgets might need to listen to data changes outside the purview of the key(s) it's identified with. Sometimes, there's a document reference in the widget's relevant data node, and so it needs to listen to the changes of the referred document in addition to its own.
 
-- Bind to keys in .afterAdd that are available in `.init()`.
+- Bind to keys in `.afterAdd()` that are available in `.init()`.
 - In your method that is depending on cache nodes, check whether the data is there.
 - If it is, perform the intended operation.
 - If it's not,
@@ -470,7 +539,7 @@ When subclasses are not expected to change the children’s type, spawners shoul
 
 When generating child widgets in bulk (eg. for a list, or grid), make sure that
 
-- Child widgets are fully initialized in their init (eg. adding further child widgets), and that the data on which they are based is available.
+- Child widgets are fully initialized in their `.init()` (eg. adding further child widgets), and that the data on which they are based is available.
 - Child widgets are not rendered one by one, but in one go. To do that,
     - Add children via `shoeshine.Progenitor.addToParent.call(child, parent)`, which will add the child without calling lifecycle methods and rendering
     - Re-render the parent widget after after all children have been added. (calling `.reRender()` or `.reRenderContent()`)
