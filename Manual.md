@@ -407,6 +407,27 @@ To listen to this event, one only needs to set up an event subscription in the p
         console.log(“button widget clicked”);
     }
 
+Server-side rendering
+---------------------
+
+The architecture of shoeshine allows rendering widgets, including entire pages on the server, without having to rely on additional tools, such as [PhantomJS](http://phantomjs.org/), or external snapshot services.
+
+Widgets' states are independent from the DOM by design, hence both manipulation and markup generation is possible in the absence of the `window` object.
+
+Obtaining a widget's markup is as easy as `widget.toString()`, or `'' + widget`. The root widget is always accessible as `shoeshine.Widget.rootWidget`, so the following code
+
+    shoeshine.Widget.rootWidget.toString()
+
+will always yield the entire contents of the page.
+
+The library [candystore](https://github.com/danstocker/candystore) for instance, which implements a set of common widgets and tools based on shoeshine, introduces `DocumentBody`, a singleton that, albeit not a widget, is a `Renderable`, and thus offers the same rendering API as `Widget`. Through `DocumentBody`, the entire `<body>` tag may be obtained, with attributes delegated and maintained by other widgets on the page.
+
+> **To prepare your code for server-side use, make sure**
+>
+> - to protect direct DOM manipulation by checking `window` or `document`
+> - all asynchronous processes (loading files, API calls) finish before returning the markup in the response
+> - you deal with the full HTML template, as the above only gets you the root widget or the body
+
 Best practices
 --------------
 
