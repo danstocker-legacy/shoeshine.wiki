@@ -154,19 +154,18 @@ When the framework has finished attaching the widget but it hasn’t yet come to
 > - binding to cache events, or any event that that’s only listened to while the widget is in the hierarchy
 > - restore widget state after being detached
 
-The following example does all the above:
-
-- updates the widget’s state so that when it gets re-attached to the hierarchy it will reflect the underlying data or state (route, session, etc)
-- subscribes to a widget event, so it will get notified when any of its descendants fire that event
-- binds the widget to a cache node (assuming the widget has the `bookworm.EntityBound` trait), so whenever the model changes, the widget gets a chance to update its state
-
-
     afterAdd: function () {
         base.afterAdd.call(this); // must call base
         this._updateWidgetState();
         this.subscribeTo(candystore.Popup.EVENT_POPUP_OUTSIDE_CLICK, ‘onOutsideClick’);
         this.bindToChangeStrictlyOn(this.entityKey, ‘onFieldChange’);
     }
+
+The above example does all the above:
+
+- updates the widget’s state so that when it gets re-attached to the hierarchy it will reflect the underlying data or state (route, session, etc)
+- subscribes to a widget event, so it will get notified when any of its descendants fire that event
+- binds the widget to a cache node (assuming the widget has the `bookworm.EntityBound` trait), so whenever the model changes, the widget gets a chance to update its state
 
 ### 3. Rendering
 
@@ -183,13 +182,12 @@ A widget’s markup consists of two parts:
     6. any custom attribute
 2. the inner markup defined by the user either in `.contentTemplate` and child widgets' markup, or the `.contentMarkup()` method override.
 
-
-    <span class="arrow-right right-button Button Widget Disableable widget-enabled" id="w37" style="left: 0">
-        <div class="arrow-content"></div>
-        <span class="button-title">OK</span>
-    </span>
-
 Any widget’s current markup may be obtained via calling .toString() on it. Which means, implicit type conversions will yield the markup in any operation that expects a string, and is passed widget, eg. `Array.prototype.join()`.
+
+<span class="arrow-right right-button Button Widget Disableable widget-enabled" id="w37" style="left: 0">
+    <div class="arrow-content"></div>
+    <span class="button-title">OK</span>
+</span>
 
 #### Overriding `.contentMarkup()`
 
@@ -198,13 +196,6 @@ Normally, you rely on `.contentTemplate` and child widgets, so the widget markup
 **Markup of child widgets must be included explicitly in the return value when overriding `.contentMarkup()`.**
 
 **The markup is a snapshot of the widget’s current state. Therefore .contentMarkup() must stay away from changing the widget’s state.** (Including, but not limited to: adding/removing children, updating properties, or direct DOM manipulation.) It can however (and should in order to function properly), access widget instance properties and cache nodes to generate the correct string.
-
-The example below illustrates a typical `.contentMarkup()` method, as it includes
-
-- an instance property, HTML escaped
-- a cache field value, HTML escaped
-- and the markup of a child widget (widgets’ `.toString()` method is overridden to return their full markup)
-
 
     contentMarkup: function () {
         return [
@@ -215,6 +206,12 @@ The example below illustrates a typical `.contentMarkup()` method, as it include
             ‘</div>’
         ].join(‘’)
     }
+
+The example above illustrates a typical `.contentMarkup()` method, as it includes
+
+- an instance property, HTML escaped
+- a cache field value, HTML escaped
+- and the markup of a child widget (widgets’ `.toString()` method is overridden to return their full markup)
 
 There are also reasons for using `Array.join` rather than string concatenation, as `Array.join` skips undefined elements. When a child widget to be included in the markup is not present, it will simply not appear in the markup. With concatenation, you’d get the string “undefined” without checking.
 
